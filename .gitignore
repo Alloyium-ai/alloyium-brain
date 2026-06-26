@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+.mypy_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+.venv/
+build/
+dist/
+htmlcov/
+brain-notepad.sqlite3*
+
+# data (page content + nested project + caches)
+brain-notepad-content/
+*.sqlite3-shm
+*.sqlite3-wal
