@@ -35,6 +35,34 @@ export BRAIN_API_TOKEN="change-me"
 brain-notepad serve
 ```
 
+## Docker
+
+Build and run the service with persistent storage under `/data`:
+
+```bash
+docker build -t alloyium-brain .
+docker run --rm -p 127.0.0.1:8787:8787 \
+  -v alloyium-brain-data:/data \
+  alloyium-brain
+```
+
+The image stores SQLite, markdown content, and app logs under `/data`:
+
+```text
+/data/brain-notepad.sqlite3
+/data/brain-notepad-content/
+/data/agent-brain-notepad-app.log
+```
+
+Set `BRAIN_API_TOKEN` for token-gated agent API access:
+
+```bash
+docker run --rm -p 127.0.0.1:8787:8787 \
+  -e BRAIN_API_TOKEN="change-me" \
+  -v alloyium-brain-data:/data \
+  alloyium-brain
+```
+
 ## Agent API
 
 Share [docs/AGENT_OPERATING_GUIDE.md](docs/AGENT_OPERATING_GUIDE.md) with agents that need to use this brain. It includes source policy, write policy, graph conventions, safety rules, and API examples.
