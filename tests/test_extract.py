@@ -34,12 +34,12 @@ def test_split_frontmatter_parses_yaml_header():
 def test_split_frontmatter_falls_back_when_yaml_title_has_unquoted_colon():
     frontmatter, body = split_frontmatter(
         "---\n"
-        "title: USDC.e to pUSD v2 live bridge: $5 test + $1500\n"
-        "tags: [polymarket, bridge]\n"
+        "title: Partner API import: $5 test + $1500\n"
+        "tags: [platform, bridge]\n"
         "---\n"
         "# Body\n"
     )
 
-    assert frontmatter["title"] == "USDC.e to pUSD v2 live bridge: $5 test + $1500"
-    assert frontmatter["tags"] == "[polymarket, bridge]"
+    assert frontmatter["title"] == "Partner API import: $5 test + $1500"
+    assert frontmatter["tags"] == "[platform, bridge]"
     assert body == "# Body\n"

@@ -41,50 +41,49 @@ class Query:
 # title) so semantic retrieval is exercised, not just keyword match.
 QUERIES: tuple[Query, ...] = (
     Query(
-        "fusion cross-model",
+        "cross-service memory sync",
         (
-            "a2a-mesh::rules/cross-model-fusion-panel",
-            "a2a::rules/cross-model-bidirectional-review",
-            "a2a-mesh::refs/openrouter-fusion-panel-judge-synthesis",
-            "a2a::ops-specs/rca/2026-06-15-fusion-codex-mesh-infra",
+            "alloyium::rules/cross-service-memory-sync",
+            "alloyium::specs/brain-sync-contract",
+            "docs::refs/notepad-bridge",
         ),
-        "the headline miss reported by the operator",
+        "headline miss reported during retrieval evaluation",
     ),
     Query(
-        "two AI models reviewing each other's work before merge",
+        "two agents reviewing each other's work before merge",
         (
-            "a2a::rules/cross-model-bidirectional-review",
-            "a2a-mesh::rules/cross-model-fusion-panel",
+            "alloyium::rules/peer-review-before-merge",
+            "alloyium::rules/cross-agent-review",
         ),
-        "paraphrase of the cross-model review rule",
+        "paraphrase of the peer review rule",
     ),
     Query(
-        "never restart the live trading or gameday services",
-        ("a2a::rules/no-touch-live-platform-services",),
+        "never restart running platform services during diagnostics",
+        ("ops::rules/no-touch-running-services",),
         "paraphrase of the no-touch guardrail",
     ),
     Query(
-        "agents should save what they learn without being asked",
-        ("ops-specs::ops-specs/standards/2026-06-15-autonomous-self-learning",),
+        "agents should save reusable findings without being asked",
+        ("ops::standards/autonomous-memory-capture",),
         "paraphrase of the self-learning standard",
     ),
     Query(
-        "how to reach GPT-5.5 through the gateway message bus",
-        ("skills::skillpacks/reach-codex-gpt55-via-app-server-bus-not-exec",),
-        "paraphrase of the codex-gw skillpack",
+        "how to expose a retrieval tool through the message bus",
+        ("skills::skillpacks/retrieval-tool-message-bus",),
+        "paraphrase of the retrieval bridge skillpack",
     ),
     Query(
-        "rank over/under bets by probability of cashing not price",
+        "rank support tickets by customer impact not queue order",
         (
-            "polymarket-ops::decisions/binary-ranking-by-cash-probability-only",
-            "polymarket-ops::decisions/mlb-ou-ladder-cash-probability-first",
-            "polymarket-ops::decisions/no-ev-math-on-binary-markets",
+            "support::decisions/customer-impact-ranking",
+            "support::decisions/escalation-priority-rules",
+            "support::decisions/no-first-in-first-out-default",
         ),
-        "paraphrase of the cash-probability ranking decisions",
+        "paraphrase of priority ranking decisions",
     ),
     Query(
-        "do not change model calibration without operator sign-off",
-        ("polymarket-ops::decisions/never-apply-calibration-adjustment-without-authorization",),
+        "do not change model calibration without review",
+        ("ml::decisions/calibration-review-required",),
         "paraphrase of the calibration-authorization decision",
     ),
     Query(
@@ -98,8 +97,8 @@ QUERIES: tuple[Query, ...] = (
         "near-lexical hard rule",
     ),
     Query(
-        "the may 26 data gap cascade incident",
-        ("polymarket-ops::incidents/2026-05-26-data-gap-cascade",),
+        "the may 26 data migration incident",
+        ("incidents::2026-05-26-data-migration-cascade",),
         "lexical incident lookup",
     ),
     # The next three target LONG pages that are currently hash-embedded (>8192
@@ -107,7 +106,7 @@ QUERIES: tuple[Query, ...] = (
     # They are invisible to / corrupt bge-m3 semantic search until re-embedded.
     Query(
         "catalog of batter-vs-pitcher and simulator metrics",
-        ("polymarket::specs/2026-05-28-bvp-sim-metric-catalog",),
+        ("analytics::specs/2026-05-28-matchup-sim-metric-catalog",),
         "long hash page (recovered by migration)",
     ),
     Query(
