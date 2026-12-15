@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import os
 
 
@@ -93,6 +94,23 @@ def _print_backend_banner() -> None:
         )
 
 
+def _add_storage_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--db", default=os.getenv("BRAIN_NOTEPAD_DB") or "brain-notepad.sqlite3")
+    parser.add_argument(
+        "--content-root",
+        default=os.getenv("BRAIN_NOTEPAD_CONTENT_ROOT") or None,
+        help="Directory containing raw markdown source files. Defaults to a sibling of the database.",
+    )
+
+
+def _is_loopback(host: str) -> bool:
+    """Only allow the local hostname and literal loopback addresses by default."""
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return host.lower() == "localhost"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="brain-notepad")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -100,13 +118,11 @@ def main() -> None:
     serve = sub.add_parser("serve", help="Run the API and web UI")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8787)
-    serve.add_argument("--db", default="brain-notepad.sqlite3")
-    serve.add_argument("--content-root", default=None, help="Directory containing raw markdown source files")
+    _add_storage_args(serve)
     _add_embedding_args(serve)
 
     reembed = sub.add_parser("reembed", help="Re-embed pages with the configured backend (migration)")
-    reembed.add_argument("--db", default="brain-notepad.sqlite3")
-    reembed.add_argument("--content-root", default=None, help="Directory containing raw markdown source files")
+    _add_storage_args(reembed)
     reembed.add_argument("--source", default=None, help="Limit to one source id")
     reembed.add_argument("--force", action="store_true", help="Re-embed every page, not just stale/mismatched ones")
     reembed.add_argument("--batch-size", type=int, default=32)
@@ -115,6 +131,8 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.command == "serve":
+        if not _is_loopback(args.host) and not os.getenv("BRAIN_API_TOKEN", "").strip():
+            parser.error("Set BRAIN_API_TOKEN before listening outside loopback.")
         _apply_embedding_env(args)
         _print_backend_banner()
         _preflight_embedding()

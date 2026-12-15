@@ -28,10 +28,14 @@ brain-notepad serve --host 127.0.0.1 --port 8787
 
 Then open `http://127.0.0.1:8787/`.
 
-Set `BRAIN_API_TOKEN` if the API should require a bearer token:
+Local loopback use works without a token. For any other bind address, including
+`0.0.0.0` and `::`, the CLI requires a nonempty `BRAIN_API_TOKEN`. Use a trusted
+loopback connection or HTTPS before entering a token. The built-in UI asks for
+it when needed and keeps it in page memory until reload. When running your own
+ASGI server, configure the token yourself before making it reachable.
 
 ```bash
-export BRAIN_API_TOKEN="change-me"
+export BRAIN_API_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
 brain-notepad serve
 ```
 
@@ -41,7 +45,8 @@ Build and run the service with persistent storage under `/data`:
 
 ```bash
 docker build -t alloyium-brain .
-docker run --rm -p 127.0.0.1:8787:8787 \
+# Set BRAIN_API_TOKEN in the host environment first.
+docker run --rm -e BRAIN_API_TOKEN -p 127.0.0.1:8787:8787 \
   -v alloyium-brain-data:/data \
   alloyium-brain
 ```
@@ -54,14 +59,8 @@ The image stores SQLite, markdown content, and app logs under `/data`:
 /data/agent-brain-notepad-app.log
 ```
 
-Set `BRAIN_API_TOKEN` for token-gated agent API access:
-
-```bash
-docker run --rm -p 127.0.0.1:8787:8787 \
-  -e BRAIN_API_TOKEN="change-me" \
-  -v alloyium-brain-data:/data \
-  alloyium-brain
-```
+The Docker image listens on all container interfaces. Pass `-e BRAIN_API_TOKEN`
+even when publishing only to host loopback. Keep the token outside source control.
 
 ## Agent API
 
@@ -105,6 +104,19 @@ Example:
 ```bash
 curl "http://127.0.0.1:8787/md/agent-kai/specs/unified-review-gate-peer-review-contract"
 ```
+
+The default `brain-notepad.sqlite3` keeps its sibling `brain-notepad-content/`.
+For custom databases the full filename determines the sibling directory.
+For example, `--db /data/work.db` uses `/data/work.db.brain-content/`. The
+`serve` and `reembed` commands honor `BRAIN_NOTEPAD_DB`. An explicit
+`--content-root` takes precedence over `BRAIN_NOTEPAD_CONTENT_ROOT`, which
+takes precedence over the derived directory.
+
+**Upgrading a custom database** — Back up its SQLite files and Markdown
+together before starting the new version. Review the old directory and select
+it explicitly if it belongs only to this database. Otherwise prepare a separate
+directory and index for each collection. There is no automatic migration or
+separation of existing files. Keep custom data outside the checkout.
 
 Set a different content root with:
 
@@ -212,7 +224,7 @@ Configure:
 
 ```bash
 export BRAIN_NOTEPAD_URL="http://127.0.0.1:8787"
-export BRAIN_API_TOKEN="change-me"
+export BRAIN_API_TOKEN="${BRAIN_API_TOKEN:?Set the same token as the server}"
 ```
 
 ## Core Concepts
