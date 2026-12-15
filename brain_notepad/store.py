@@ -134,7 +134,14 @@ class BrainStore:
 
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self.content_root = Path(content_root) if content_root else self.db_path.with_name(f"{self.db_path.stem}-content")
+        # Preserve the conventional layout. Custom names keep their file
+        # extension so that different indexes can never select the same default.
+        if content_root is not None:
+            self.content_root = Path(content_root)
+        elif self.db_path.name == "brain-notepad.sqlite3":
+            self.content_root = self.db_path.with_name("brain-notepad-content")
+        else:
+            self.content_root = self.db_path.with_name(f"{self.db_path.name}.brain-content")
         self.content_root.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(self.db_path, check_same_thread=False, timeout=30)
         self.conn.row_factory = sqlite3.Row

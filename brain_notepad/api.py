@@ -30,7 +30,6 @@ from brain_notepad.store import BrainStore
 
 
 DEFAULT_DB_PATH = Path(os.getenv("BRAIN_NOTEPAD_DB", "brain-notepad.sqlite3"))
-DEFAULT_CONTENT_ROOT = Path(os.getenv("BRAIN_NOTEPAD_CONTENT_ROOT", "brain-notepad-content"))
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
 LICENSE_PATHS = (
@@ -228,7 +227,9 @@ def create_app(
             {"name": "graph", "description": "Typed link graph reads and writes."},
         ],
     )
-    app.state.store = BrainStore(db_path, content_root=content_root or DEFAULT_CONTENT_ROOT)
+    if content_root is None:
+        content_root = os.getenv("BRAIN_NOTEPAD_CONTENT_ROOT") or None
+    app.state.store = BrainStore(db_path, content_root=content_root)
     app.state.logger = logger
 
     _embedding_info = embedding_backend_info()
@@ -578,4 +579,10 @@ def create_app(
     return app
 
 
-app = create_app()
+def __getattr__(name: str) -> FastAPI:
+    """Keep the ASGI entry point lazy so importing the factory opens no default store."""
+    if name != "app":
+        raise AttributeError(name)
+    application = create_app()
+    globals()["app"] = application
+    return application
